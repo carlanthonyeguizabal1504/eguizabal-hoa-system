@@ -106,7 +106,7 @@ useEffect(()=>{document.title=data.profile.associationName?data.profile.associat
 useEffect(()=>{
   // A stable same-origin start URL and generated PNG icons improve install support.
   const base=new URL('./',location.href).href;
-  const icon=size=>{const canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;const ctx=canvas.getContext('2d');ctx.fillStyle='#183038';ctx.fillRect(0,0,size,size);ctx.fillStyle='#e7f3ef';ctx.font=`bold ${Math.round(size*.43)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('T',size/2,size*.51);return canvas.toDataURL('image/png')};
+  const icon=size=>{const canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;const ctx=canvas.getContext('2d');ctx.fillStyle='#183038';ctx.fillRect(0,0,size,size);ctx.fillStyle='#e7f3ef';ctx.font=`bold ${Math.round(size*.43)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('C',size/2,size*.51);return canvas.toDataURL('image/png')};
   const manifest={id:base,name:(data.profile.associationName||CLIENT_CONFIG.defaultHoaName)?`${data.profile.associationName||CLIENT_CONFIG.defaultHoaName} — CAE-HOA`:'CAE-HOA',short_name:'CAE-HOA',start_url:base,scope:base,display:'standalone',theme_color:'#183038',background_color:'#F3F2EE',icons:[192,512].map(size=>({src:icon(size),sizes:`${size}x${size}`,type:'image/png'}))};
   const url=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'}));
   const link=document.createElement('link');link.rel='manifest';link.href=url;document.head.appendChild(link);
