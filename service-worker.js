@@ -1,5 +1,5 @@
-/* TalaHOA offline app shell. This worker stores app code, never HOA records. */
-const CACHE_VERSION = 'talahoa-commercial-cache-v2';
+/* CAE-HOA offline app shell. This worker stores app code, never HOA records. */
+const CACHE_VERSION = 'caehoa-commercial-cache-v1';
 const SCOPE = self.registration.scope;
 const CACHE_NAME = `${CACHE_VERSION}:${SCOPE}`;
 const APP_URL = new URL('index.html', SCOPE).href;
@@ -38,13 +38,13 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(names.filter(name => (name.startsWith('talahoa-shell-') || name.startsWith('talahoa-commercial-cache-')) && name.endsWith(`:${SCOPE}`) && name !== CACHE_NAME).map(name => caches.delete(name)));
+    await Promise.all(names.filter(name => (name.startsWith('talahoa-shell-') || name.startsWith('talahoa-commercial-cache-') || name.startsWith('caehoa-commercial-cache-')) && name.endsWith(`:${SCOPE}`) && name !== CACHE_NAME).map(name => caches.delete(name)));
     await self.clients.claim();
   })());
 });
 
 self.addEventListener('message', event => {
-  if (event.data !== 'TALAHOA_OFFLINE_STATUS' || !event.ports[0]) return;
+  if (event.data !== 'CAEHOA_OFFLINE_STATUS' || !event.ports[0]) return;
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     const checks = await Promise.all([APP_URL, ...ASSETS.map(a => a.url)].map(url => cache.match(url)));
