@@ -88,22 +88,6 @@ function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isAr
 function Icon({name,size=15}){let ref=useRef();useEffect(()=>{if(ref.current&&window.lucide?.icons?.[name]){ref.current.replaceChildren(window.lucide.createElement(window.lucide.icons[name]));let s=ref.current.firstChild;s.setAttribute('width',size);s.setAttribute('height',size)}},[name,size]);return <span className="icon" ref={ref} aria-hidden="true"/>}
 function App(){let [data,setData]=useState(load),[tab,setTab]=useState('hub'),[modal,setModal]=useState(null),[toast,setToast]=useState(''),[warning,setWarning]=useState(false),[online,setOnline]=useState(navigator.onLine),[offlineReady,setOfflineReady]=useState(false),[guideTab,setGuideTab]=useState(0),[drawer,setDrawer]=useState(null),[selected,setSelected]=useState({residents:[],dues:[],expenses:[]}),[filter,setFilter]=useState({r:'',rs:'All',d:'',ds:'All',e:'',es:'All',ec:'All',month:'All',fs:'All',ff:'All'});let t=k=>labels[data.language||'en'][k]||k, tr=v=>data.language==='tl'?(translated[v]||v):v;
 useEffect(()=>{document.title=data.profile.associationName?data.profile.associationName+' | TalaHOA':'TalaHOA — Community Operations & Dues Ledger';document.documentElement.lang=data.language==='tl'?'tl':'en';document.documentElement.dataset.theme=data.theme;try{localStorage.setItem(KEY,JSON.stringify(data));setWarning(false)}catch(e){setWarning(true)}},[data]);useEffect(()=>{let shell=document.getElementById('app-shell');if(shell)shell.inert=!data.licenseAccepted},[data.licenseAccepted]);useEffect(()=>{
-  if (!('serviceWorker' in navigator) || !window.isSecureContext || !/^https?:$/.test(location.protocol)) return;
-  let closed=false;
-  const query=()=>{
-    const worker=navigator.serviceWorker.controller;
-    if(!worker){if(!closed)setOfflineReady(false);return}
-    const channel=new MessageChannel();
-    const timer=setTimeout(()=>{channel.port1.close();if(!closed)setOfflineReady(false)},4000);
-    channel.port1.onmessage=event=>{clearTimeout(timer);channel.port1.close();if(!closed)setOfflineReady(event.data?.ready===true)};
-    worker.postMessage('TALAHOA_OFFLINE_STATUS',[channel.port2]);
-  };
-  navigator.serviceWorker.addEventListener('controllerchange',query);
-  navigator.serviceWorker.register(new URL('service-worker.js',new URL('./',location.href)).href)
-    .then(()=>navigator.serviceWorker.ready).then(query).catch(()=>{if(!closed)setOfflineReady(false)});
-  return()=>{closed=true;navigator.serviceWorker.removeEventListener('controllerchange',query)};
-},[]);
-useEffect(()=>{
   // A stable same-origin start URL and generated PNG icons improve install support.
   const base=new URL('./',location.href).href;
   const icon=size=>{const canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;const ctx=canvas.getContext('2d');ctx.fillStyle='#183038';ctx.fillRect(0,0,size,size);ctx.fillStyle='#e7f3ef';ctx.font=`bold ${Math.round(size*.43)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('T',size/2,size*.51);return canvas.toDataURL('image/png')};
